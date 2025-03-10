@@ -47,3 +47,46 @@ Failed to build github.com/hyperledger-labs/fabric-smart-client/cmd/fsccli:
 
 *Solution:*
 Make sure you are using the correct Go version.
+
+***
+
+*When:* During integration test runs (using NWO) on macOS (observed on M1, version 15.3.1).
+
+*Error:*
+Chaincode invocation fails due to connectivity issues, occasionally related to TLS.
+```
+[e][fabric.default-Org1.Org1_peer_0] 2025-03-06 20:13:50.990 IST 006f INFO [peer.chaincode.u5pgmb25djahtfcwslat2uwtri-Org1_peer_0.org1.example.com-token-chaincode-1cd4d59fb9532a25ab05275b954ef35d5f77fbbf928a94ed6e41643f9d9300be] func2 -> CC ID or CC address is empty... Running as usual...
+[e][fabric.default-Org1.Org1_peer_0] 2025-03-06 20:13:51.015 IST 0070 ERRO [core.comm] ServerHandshake -> Server TLS handshake failed in 19.4225ms with error read tcp 192.168.68.54:5133->192.168.68.54:50309: read: socket is not connected server=ChaincodeServer remoteaddress=192.168.68.54:50309
+[e][fabric.default-Org1.Org1_peer_0] 2025-03-06 20:13:51.019 IST 0071 INFO [peer.chaincode.u5pgmb25djahtfcwslat2uwtri-Org1_peer_0.org1.example.com-token-chaincode-1cd4d59fb9532a25ab05275b954ef35d5f77fbbf928a94ed6e41643f9d9300be] func2 -> panic: cannot start chaincode: [[connection error: desc = "transport: authentication handshake failed: read tcp 192.168.5.15:40664->192.168.68.54:5133: read: connection reset by peer"]]
+```
+
+*Explanation:*
+Connectivity issues occur because the built-in macOS firewall is blocking connections to the `peer` or `orderer` binaries.
+
+*Solution:*
+Temporarily disabling the firewall is **not recommended**, but it can be used as an initial test to check if it is blocking connections.
+1. **Disable the firewall temporarily:**
+Go to **System Settings** → **Network** → **Firewall** and toggle it off for a test run.
+**Important: Turn it back on after testing.**
+2. If the test run succeeds and the issue is resolved, add a firewall rule to allow connections to the required binaries.
+3. Identify the **Fabric binaries**: Ensure peer and orderer binaries are located at
+    ```
+    /Users/<user>/go/src/github.com/hyperledger-labs/fabric/bin/
+    ```
+4. **Sign** the binaries to prevent macOS from blocking them as untrusted:
+    ```
+    sudo codesign --force --deep --sign - /Users/<user>/go/src/github.com/hyperledger-labs/fabric/bin/orderer
+    sudo codesign --force --deep --sign - /Users/<user>/go/src/github.com/hyperledger-labs/fabric/bin/peer
+    ```
+5. **Add firewall rules** to allow the binaries:
+    ```
+    sudo /usr/libexec/ApplicationFirewall/socketfilterfw --add /Users/<user>/go/src/github.com/hyperledger-labs/fabric/bin/orderer
+
+    sudo /usr/libexec/ApplicationFirewall/socketfilterfw --unblockapp /Users/<user>/go/src/github.com/hyperledger-labs/fabric/bin/orderer
+
+    sudo /usr/libexec/ApplicationFirewall/socketfilterfw --add /Users/<user>/go/src/github.com/hyperledger-labs/fabric/bin/peer
+
+    sudo /usr/libexec/ApplicationFirewall/socketfilterfw --unblockapp /Users/<user>/go/src/github.com/hyperledger-labs/fabric/bin/peer
+    ```
+
+6. **Reboot** your machine to apply the changes.
