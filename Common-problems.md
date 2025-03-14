@@ -90,3 +90,54 @@ Go to **System Settings** → **Network** → **Firewall** and toggle it off for
     ```
 
 6. **Reboot** your machine to apply the changes.
+
+***
+
+*When:* Running tests using Podman
+
+*Error:*
+```
+docker command not found
+```
+
+*Solution:* One solution would be to set an alias
+```
+alias docker=podman
+```
+However, this will require extra changes to make it work from within scripts.
+
+A more general solution would be to create another file `/usr/local/bin/docker` and make sure it has execute rights and is in your `$PATH`:
+
+```
+#!/bin/sh
+[ -e /etc/containers/nodocker ] || \
+echo "Emulate Docker CLI using podman. Create /etc/containers/nodocker to quiet msg." >&2
+exec podman "$@"
+```
+
+***
+
+*When:* Running tests using Podman
+
+*Error:*
+```
+Post "http://unix.sock/networks/create": dial unix /var/run/docker.sock: connect: no such file or directory
+```
+
+*Solution:*
+1. Open Podman Desktop
+2. Make sure you have enabled Docker compatibility under Settings > Experimental > Docker Compatibility enabled
+3. Enable Third-Party Docker Tool Compatibility under Settings > Docker compatibility
+
+***
+
+*When:* Running tests using Podman
+
+*Error:*
+```
+bad parameter: link is not supported
+```
+
+*Explanation:* Podman does not support the option `--link` (it is also deprecated in Docker.
+
+*Solution:* Replace `--link` with `--network`.
