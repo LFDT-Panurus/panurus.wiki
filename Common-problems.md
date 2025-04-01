@@ -141,3 +141,28 @@ bad parameter: link is not supported
 *Explanation:* Podman does not support the option `--link` (it is also deprecated in Docker.
 
 *Solution:* Replace `--link` with `--network`.
+
+***
+
+*When:* During compilation (or test run) of integration tests
+
+*Error:* 
+```
+Build Error: go test -c -o ~/go/src/github.com/hyperledger-labs/fabric-token-sdk/integration/* -gcflags all=-N -l .
+# github.com/hyperledger/fabric/bccsp/pkcs11
+../../../../../../../../pkg/mod/github.com/hyperledger/fabric@v1.4.0-rc1.0.20230405174026-695dd57e01c2/bccsp/pkcs11/pkcs11.go:41:21: undefined: pkcs11.Ctx
+../../../../../../../../pkg/mod/github.com/hyperledger/fabric@v1.4.0-rc1.0.20230405174026-695dd57e01c2/bccsp/pkcs11/pkcs11.go:51:23: undefined: pkcs11.SessionHandle
+../../../../../../../../pkg/mod/github.com/hyperledger/fabric@v1.4.0-rc1.0.20230405174026-695dd57e01c2/bccsp/pkcs11/pkcs11.go:52:22: undefined: pkcs11.SessionHandle
+../../../../../../../../pkg/mod/github.com/hyperledger/fabric@v1.4.0-rc1.0.20230405174026-695dd57e01c2/bccsp/pkcs11/pkcs11.go:55:32: undefined: pkcs11.ObjectHandle
+../../../../../../../../pkg/mod/github.com/hyperledger/fabric@v1.4.0-rc1.0.20230405174026-695dd57e01c2/bccsp/pkcs11/pkcs11.go:326:51: undefined: pkcs11.SessionHandle
+../../../../../../../../pkg/mod/github.com/hyperledger/fabric@v1.4.0-rc1.0.20230405174026-695dd57e01c2/bccsp/pkcs11/pkcs11.go:338:46: undefined: pkcs11.SessionHandle
+../../../../../../../../pkg/mod/github.com/hyperledger/fabric@v1.4.0-rc1.0.20230405174026-695dd57e01c2/bccsp/pkcs11/pkcs11.go:370:50: undefined: pkcs11.SessionHandle
+../../../../../../../../pkg/mod/github.com/hyperledger/fabric@v1.4.0-rc1.0.20230405174026-695dd57e01c2/bccsp/pkcs11/pkcs11.go:385:51: undefined: pkcs11.SessionHandle
+../../../../../../../../pkg/mod/github.com/hyperledger/fabric@v1.4.0-rc1.0.20230405174026-695dd57e01c2/bccsp/pkcs11/pkcs11.go:684:72: undefined: pkcs11.ObjectHandle
+../../../../../../../../pkg/mod/github.com/hyperledger/fabric@v1.4.0-rc1.0.20230405174026-695dd57e01c2/bccsp/pkcs11/pkcs11.go:693:77: undefined: pkcs11.ObjectHandle
+../../../../../../../../pkg/mod/github.com/hyperledger/fabric@v1.4.0-rc1.0.20230405174026-695dd57e01c2/bccsp/pkcs11/pkcs11.go:693:77: too many errors (exit status 1)
+```
+*Explanation:* `GCO` option is not enabled. 
+
+*Solution:* Enable `GCO` via `go env -w CGO_ENABLED=1`.
+
